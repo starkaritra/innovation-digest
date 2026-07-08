@@ -31,86 +31,73 @@ Priority order:
 
 ---
 
-## 3. CI/CD plan (GitHub Actions)
-Two workflows at repo root `.github/workflows/`. All npm steps run in `working-directory: extension`.
+## 3. CI/CD — ✅ BUILT (in `main`)
+Two workflows at `.github/workflows/`, npm steps run in `working-directory: extension`.
 
-### `ci.yml` — on every push + PR
-- setup-node 20 (cache npm, `cache-dependency-path: extension/package-lock.json`)
-- `npm ci` → `npm test` (the 61 tests) → `npm run build` (esbuild bundle must succeed)
-- upload `extension/dist` as a build artifact
-- (optional) a lint step later (eslint/prettier — not set up yet)
+### `ci.yml` — every push + PR to main _(passing)_
+`npm ci` → `npm test` (61 tests) → `npm run build` → upload `extension/dist` artifact.
 
-### `release.yml` — on pushing a tag `v*.*.*`
-- `npm ci` → `npm test` → **`npm run package`** (new script: build + zip `dist/*` → `extension/innovation-digest.zip`, manifest at zip root)
-- create a GitHub Release with the zip attached (`softprops/action-gh-release`, `generate_release_notes: true`)
-- **conditional CWS publish** (gated on a repo variable `PUBLISH_CWS == 'true'` so it's off until secrets exist):
-  `mnao305/chrome-extension-upload@v5` with `publish: true` using secrets below.
+### `release.yml` — on tag `v*.*.*`
+`npm ci` → verify tag == manifest == package version → `npm test` → **`npm run package`** →
+then three channels:
+1. **GitHub Release** with the zip (`softprops/action-gh-release`) — always runs.
+2. **Edge Add-ons** (`wdzeng/edge-addon@v2`) — gated on `PUBLISH_EDGE == 'true'`.
+3. **Chrome Web Store** (`mnao305/chrome-extension-upload@v5`) — gated on `PUBLISH_CWS == 'true'`.
 
-### New `package.mjs` (to add under `extension/scripts/`)
-- run `build.mjs`, then zip the **contents of `dist/`** (not the folder) so `manifest.json` sits at the zip root — CWS requires this.
-- cross-platform: `Compress-Archive -Path dist/*` on Windows, `cd dist && zip -r ../innovation-digest.zip .` on Linux/CI.
-- add `"package": "node scripts/package.mjs"` to `extension/package.json`.
+### `extension/scripts/package.mjs` — ✅ BUILT
+Builds, then zips **contents of `dist/`** so `manifest.json` is at the zip root (both stores require
+this). Cross-platform, and **fails the build if `manifest.json` and `package.json` versions differ**.
 
-### GitHub secrets / variables to create (manual, in repo settings)
-| Name | Type | Purpose |
-|---|---|---|
-| `CWS_EXTENSION_ID` | secret | the published item id (after first manual upload) |
-| `CWS_CLIENT_ID` | secret | Google OAuth client id (Chrome Web Store API) |
-| `CWS_CLIENT_SECRET` | secret | OAuth client secret |
-| `CWS_REFRESH_TOKEN` | secret | OAuth refresh token (generated once) |
-| `PUBLISH_CWS` | variable | `'true'` to enable auto-publish in release.yml |
-
-> Version bumping = single source of truth. Bump `manifest.json` **and** `package.json` version, then
-> tag `vX.Y.Z`. (Later: a tiny script to sync both from the tag.)
+### Version flow
+Bump `manifest.json` **and** `package.json` to the same value, commit, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 ---
 
-## 4. Chrome Web Store release plan
-### 4a. One-time account setup (manual, ~$5)
-- Register a **Chrome Web Store developer account** (one-time $5 fee).
-- Create a Google Cloud project → enable **Chrome Web Store API** → OAuth consent + credentials →
-  generate the **refresh token** (for the CI secrets above). This is the only way to automate publishing.
+## 4. Distribution — two FREE channels + optional Chrome
 
-### 4b. Listing assets to produce
-- **Icon** 128×128 (have a placeholder — needs a real one).
-- **Screenshots** 1280×800 (or 640×400), 1–5 — show: Settings (interests + taxonomy), the Digest with
-  Source filter, the Live tab, a notification.
-- **Small promo tile** 440×280 (optional but recommended).
-- **Short description** (≤132 chars) + **detailed description** (see draft below).
-- **Category**: Productivity. **Language**: English.
+Strategy: **ship free on Edge Add-ons + GitHub Releases now; add the $5 Chrome store later for reach.**
+The same MV3 build runs unchanged on all Chromium browsers, so Edge needs zero code changes.
 
-### 4c. Compliance (the parts reviewers check hardest)
-- **Single-purpose statement**: "Aggregates research/tech updates from public sources into a
-  personal, on-device digest and browser notifications."
-- **Privacy policy** (required — host a `PRIVACY.md`): key points already true of the design —
-  - No backend, no account, no analytics/telemetry, no data sold or shared.
-  - All data (interests config, digests, dedupe state, personalization model) stays in the browser
-    (`storage.sync`/`storage.local`). The optional Gemini API key is stored **local-only**, never synced.
-  - Network calls go **only** to the public source APIs the user enables (arXiv, Semantic Scholar,
-    Hacker News, GitHub, Reddit, the selected article feeds) and, **only if the user provides a key**,
-    to Google's Gemini/embeddings endpoint.
-- **Permission justifications** (write these in the listing):
-  - `storage` — save your settings, digests, and dedupe state locally.
-  - `alarms` — run the scheduled digest / hot / rolling checks periodically.
-  - `notifications` — deliver the digest and hot-alert pings.
-  - `host_permissions` (fixed source hosts) — fetch content from the enabled sources + article feeds.
-  - `optional_host_permissions` — requested only for a **custom** feed URL the user adds.
-- **Data safety form**: declare "no data collected" (nothing leaves the device to us). Note the
-  Gemini free-tier caveat in the description (Google may use free-tier prompts to improve models →
-  advise not sending private feeds).
+| Channel | Cost | Status |
+|---|---|---|
+| **GitHub Releases** | free | ✅ automated (every tag attaches the zip) |
+| **Microsoft Edge Add-ons** | free | job ready; needs one-time manual first upload + secrets |
+| **Chrome Web Store** | $5 one-time | job ready; optional, do later |
 
-### 4d. Draft store copy (to refine)
-- **Name**: Innovation Digest
-- **Short**: "Your research & tech radar — one on-device digest + smart alerts. No account, no server."
-- **Detailed**: pull from `extension/README.md` (sources, ranking, live feed, privacy) trimmed for users.
+> Both stores' publish APIs can only **update an existing** listing — so the **first version of each
+> must be uploaded manually** through the dashboard; every version after is automated by the tag.
 
-### 4e. Release steps (checklist)
-1. Finalize icons + screenshots + descriptions.
-2. Add `PRIVACY.md` (host it — GitHub Pages/raw URL is fine) and link it in the listing.
-3. `npm run package` → upload `innovation-digest.zip` **manually the first time** (to get the item id).
-4. Fill listing + privacy + data-safety + permission justifications → **Submit for review** (days-scale).
-5. After approval, put the item id + OAuth secrets into GitHub, set `PUBLISH_CWS=true`.
-6. Thereafter: bump version, tag `vX.Y.Z` → CI builds, tests, packages, releases, and auto-publishes.
+### 4a. Edge Add-ons setup (free)
+1. Sign in to the **Microsoft Partner Center** → Edge program (no fee).
+2. Create the add-on, upload `innovation-digest-vX.Y.Z.zip` (from `npm run package`) **manually once** →
+   note the **Product ID**.
+3. Generate API creds (Partner Center → API): a **Client ID** + **API key**.
+4. Add repo secrets `EDGE_PRODUCT_ID`, `EDGE_CLIENT_ID`, `EDGE_API_KEY`; set repo variable `PUBLISH_EDGE=true`.
+5. Thereafter every `vX.Y.Z` tag auto-submits the new version to Edge.
+
+### 4b. Chrome Web Store setup (optional, $5)
+1. Register a **CWS developer account** (one-time $5).
+2. Manually upload the zip once → note the **item id**.
+3. Google Cloud project → enable **Chrome Web Store API** → OAuth creds → generate a **refresh token**.
+4. Add secrets `CWS_EXTENSION_ID`, `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`; set `PUBLISH_CWS=true`.
+
+### 4c. Listing assets to produce (both stores)
+- **Real icon** 128×128 (placeholder exists) + (Edge) 300×300 store logo.
+- **Screenshots** 1280×800, 1–5: Settings (interests + taxonomy), Digest with Source filter, Live tab, a notification.
+- Short (≤132 chars) + detailed description — draft in [`permission-justifications.md`](./permission-justifications.md).
+- Category: Productivity. Language: English.
+
+### 4d. Compliance — ✅ docs written
+- **`PRIVACY.md`** — no backend/telemetry; all data local; Gemini key device-only; network only to enabled sources. **Host it** (GitHub Pages / raw URL) and link in both listings.
+- **`permission-justifications.md`** — per-permission text + data-safety answers ("no data collected").
+- Single-purpose statement + Gemini free-tier caveat included.
+
+### 4e. Go-live checklist
+1. Finalize real icon + screenshots.
+2. Host `PRIVACY.md`; link it in each listing.
+3. `npm run package` → manual first upload to Edge (and, if doing it, Chrome).
+4. Fill listing + privacy + data-safety + permission justifications → submit for review.
+5. Add store secrets + set `PUBLISH_EDGE` / `PUBLISH_CWS` → tags auto-publish thereafter.
 
 ---
 

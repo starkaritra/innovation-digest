@@ -17,6 +17,30 @@ Everything lives in [`extension/`](./extension). See its
 cd extension && npm install && npm run build   # load extension/dist as an unpacked extension
 ```
 
+## Install
+
+- **Microsoft Edge Add-ons** (free) — the same MV3 build runs unchanged on Edge. _(listing link once published)_
+- **GitHub Releases** — download `innovation-digest-vX.Y.Z.zip` from the
+  [Releases](https://github.com/starkaritra/innovation-digest/releases) page, unzip, and load it via
+  `edge://extensions` (or `chrome://extensions`) → Developer mode → **Load unpacked**.
+- **Chrome Web Store** — planned (requires a one-time $5 developer account). _(listing link once published)_
+
+## Releasing
+
+Distribution is automated from a version tag. Bump `version` in **both** `extension/manifest.json`
+and `extension/package.json` to the same value, commit, then:
+
+```bash
+git tag v2.0.0 && git push origin v2.0.0
+```
+
+The **Release** workflow tests, packages (`npm run package` → a CWS-ready zip with `manifest.json` at
+the root), always creates a **GitHub Release** with the zip, and — when the matching repo variable is
+set — publishes to **Edge Add-ons** (`PUBLISH_EDGE=true`) and/or the **Chrome Web Store**
+(`PUBLISH_CWS=true`). The first upload to each store must be done manually (their APIs only *update*
+an existing listing); automation handles every version after. See [`ROADMAP.md`](./ROADMAP.md) for the
+store-credential setup.
+
 > **History:** this project began as a Cloudflare Worker + weekly-email digest with a companion
 > config extension. It was pivoted to a fully client-side, notification-based extension — the email
 > and server were removed because notifications only reach you while the browser is open anyway, so

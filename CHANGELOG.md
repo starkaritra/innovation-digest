@@ -7,7 +7,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 ### Added
 - Release engineering: `npm run package` (builds + zips `dist/*` with `manifest.json` at the zip
-  root for the Chrome Web Store), GitHub Actions CI (`ci.yml`) and Release (`release.yml`) workflows.
+  root for the stores), GitHub Actions CI (`ci.yml`) and Release (`release.yml`) workflows.
+- Distribution channels from a version tag: **GitHub Release** (always), **Microsoft Edge Add-ons**
+  (free, gated on `PUBLISH_EDGE`), and **Chrome Web Store** (gated on `PUBLISH_CWS`).
 - Compliance docs: `PRIVACY.md`, `permission-justifications.md` (store listing + data-safety copy).
 - Apache-2.0 `LICENSE` + `NOTICE`.
 
@@ -29,5 +31,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Free AI ladder for summaries: on-device Chrome AI → user's own Gemini key → abstracts.
 - API key stored device-local only (never synced or exported).
 
-[Unreleased]: https://example.com/compare/v2.0.0...HEAD
-[2.0.0]: https://example.com/releases/tag/v2.0.0
+[Unreleased]: https://github.com/starkaritra/innovation-digest/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/starkaritra/innovation-digest/releases/tag/v2.0.0

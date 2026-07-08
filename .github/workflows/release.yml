@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify tag matches manifest version
+      - name: Verify tag matches manifest + package version
         run: |
           TAG="${GITHUB_REF_NAME#v}"
           MANIFEST=$(node -p "require('./manifest.json').version")
@@ -43,14 +43,27 @@ jobs:
       - name: Package (build + zip dist/* with manifest at root)
         run: npm run package
 
+      # --- Channel 1: GitHub Release (free self-distribution — always runs) ---
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: extension/innovation-digest-v*.zip
           generate_release_notes: true
 
-      # Auto-publish to the Chrome Web Store — OFF until the repo variable PUBLISH_CWS == 'true'
-      # and all CWS_* secrets are set. Lets tagging create a GitHub Release without publishing yet.
+      # --- Channel 2: Microsoft Edge Add-ons (free) ---
+      # OFF until the repo variable PUBLISH_EDGE == 'true' and the EDGE_* secrets are set.
+      # The first version must be uploaded manually to create the add-on; this updates it thereafter.
+      - name: Publish to Microsoft Edge Add-ons
+        if: vars.PUBLISH_EDGE == 'true'
+        uses: wdzeng/edge-addon@v2
+        with:
+          product-id: ${{ secrets.EDGE_PRODUCT_ID }}
+          zip-path: extension/innovation-digest-v*.zip
+          client-id: ${{ secrets.EDGE_CLIENT_ID }}
+          api-key: ${{ secrets.EDGE_API_KEY }}
+
+      # --- Channel 3: Chrome Web Store ($5 one-time account) ---
+      # OFF until the repo variable PUBLISH_CWS == 'true' and the CWS_* secrets are set.
       - name: Publish to Chrome Web Store
         if: vars.PUBLISH_CWS == 'true'
         uses: mnao305/chrome-extension-upload@v5.0.0
