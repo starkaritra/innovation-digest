@@ -1,6 +1,6 @@
 /** Options page controller — the config editor (the crux of the product). */
 import { DEFAULT_CONFIG, makeEmptyInterest, newInterestId, CADENCES } from "./lib/config.js";
-import { getConfig, setConfig } from "./lib/storage.js";
+import { getConfig, setConfig, clearRecoModel, clearDigestHistory, clearFeeds, clearSeen } from "./lib/storage.js";
 import { detectChromeAI } from "./lib/summarize.js";
 import { domainOptions, topicOptions, getPreset } from "./lib/taxonomy.js";
 import { catalogByCategory } from "./lib/catalog.js";
@@ -27,6 +27,10 @@ const els = {
   geminiModel: $("#geminiModel"),
   rollingEnabled: $("#rollingEnabled"),
   rollingEveryMinutes: $("#rollingEveryMinutes"),
+  perSourceLimit: $("#perSourceLimit"),
+  maxItemsPerRun: $("#maxItemsPerRun"),
+  seenWindowDays: $("#seenWindowDays"),
+  resetStatus: $("#resetStatus"),
   save: $("#save"),
   runNow: $("#runNow"),
   status: $("#status"),
@@ -63,10 +67,11 @@ function applyPreset(node, domainKey, topicKey) {
   if (preset.subreddits) $(".i-reddit-subs", node).value = preset.subreddits.join(", ");
   if (preset.githubLanguage) $(".i-gh-lang", node).value = preset.githubLanguage;
   const src = new Set(preset.sources || []);
-  $(".s-arxiv", node).checked = src.has("arxiv");
-  $(".s-hn", node).checked = src.has("hackerNews");
-  $(".s-gh", node).checked = src.has("github");
-  $(".s-reddit", node).checked = src.has("reddit");
+  for (const [cls, key] of [[".s-arxiv", "arxiv"], [".s-hn", "hackerNews"], [".s-gh", "github"], [".s-reddit", "reddit"]]) {
+    const cb = $(cls, node);
+    cb.checked = src.has(key);
+    cb.dispatchEvent(new Event("change")); // update the reveal state
+  }
   const nameEl = $(".i-name", node);
   if (!nameEl.value.trim()) {
     const t = topicOptions(domainKey).find((o) => o.key === topicKey);
@@ -99,10 +104,25 @@ function collectArticleSources(node) {
   return [...node.querySelectorAll(".article-sources input:checked")].map((cb) => cb.value);
 }
 
-function renderInterest(interest) {
+/** Reflect collapsed/expanded state on a card's toggle button (chevron + aria + placeholder name). */
+function syncToggle(node) {
+  const collapsed = node.classList.contains("collapsed");
+  const btn = $(".toggle", node);
+  btn.textContent = collapsed ? "▸" : "▾";
+  btn.setAttribute("aria-expanded", String(!collapsed));
+}
+
+/**
+ * @param {object} interest
+ * @param {object} [opts] { collapsed = true, prepend = false }
+ */
+function renderInterest(interest, opts = {}) {
+  const collapsed = opts.collapsed ?? true;
   const node = els.tpl.content.firstElementChild.cloneNode(true);
   node.dataset.id = interest.id || newInterestId();
-  $(".i-name", node).value = interest.name || "";
+  node.classList.toggle("collapsed", collapsed);
+  const nameInput = $(".i-name", node);
+  nameInput.value = interest.name || "";
   const domainSel = $(".i-domain", node);
   const topicSel = $(".i-topic", node);
   populateDomains(domainSel, interest.domain);
@@ -124,11 +144,58 @@ function renderInterest(interest) {
   renderArticleSources($(".article-sources", node), interest.articleSources || []);
   $(".i-include", node).value = csv(interest.include);
   $(".i-exclude", node).value = csv(interest.exclude);
+
+  // Collapsed-row summary: a compact count of enabled sources.
+  const metaEl = $(".i-meta", node);
+  const updateMeta = () => {
+    const on = ["s-arxiv", "s-s2", "s-hn", "s-gh", "s-reddit"].filter((c) => $("." + c, node).checked).length;
+    const feeds = node.querySelectorAll(".article-sources input:checked").length +
+      (($(".i-feeds", node).value.match(/\S+/g) || []).length ? 1 : 0);
+    const total = on + (feeds ? 1 : 0);
+    metaEl.textContent = total ? `${total} source${total === 1 ? "" : "s"}` : "no sources";
+  };
+
+  // Reveal each source's options only while it's enabled (declutters disabled sources).
+  const wireSource = (cls, sel) => {
+    const cb = $(cls, node);
+    const row = node.querySelector(`.source[data-src="${sel}"]`);
+    const sync = () => row.classList.toggle("on", cb.checked);
+    cb.addEventListener("change", () => { sync(); updateMeta(); });
+    sync();
+  };
+  wireSource(".s-arxiv", "arxiv");
+  wireSource(".s-s2", "s2");
+  $(".s-hn", node).addEventListener("change", updateMeta);
+  wireSource(".s-gh", "gh");
+  wireSource(".s-reddit", "reddit");
+
+  // Show how many article feeds are selected on the disclosure summary.
+  const feedsCount = $(".feeds-count", node);
+  const updateFeedsCount = () => {
+    const n = node.querySelectorAll(".article-sources input:checked").length;
+    const custom = ($(".i-feeds", node).value.match(/\S+/g) || []).length;
+    const total = n + custom;
+    feedsCount.textContent = total ? `${total} selected` : "";
+  };
+  node.querySelector(".article-sources").addEventListener("change", () => { updateFeedsCount(); updateMeta(); });
+  $(".i-feeds", node).addEventListener("input", () => { updateFeedsCount(); updateMeta(); });
+  updateFeedsCount();
+  updateMeta();
+
+  $(".toggle", node).addEventListener("click", () => {
+    node.classList.toggle("collapsed");
+    syncToggle(node);
+  });
   $(".remove", node).addEventListener("click", () => {
     node.remove();
     refreshEmpty();
   });
-  els.interests.appendChild(node);
+  syncToggle(node);
+
+  if (opts.prepend && els.interests.firstChild) els.interests.insertBefore(node, els.interests.firstChild);
+  else els.interests.appendChild(node);
+  if (opts.focus) nameInput.focus();
+  return node;
 }
 
 function refreshEmpty() {
@@ -174,6 +241,9 @@ function collectConfig(base) {
       enabled: els.rollingEnabled.checked,
       everyMinutes: Number(els.rollingEveryMinutes.value),
     },
+    perSourceLimit: Number(els.perSourceLimit.value) || base.perSourceLimit,
+    maxItemsPerRun: Number(els.maxItemsPerRun.value) || base.maxItemsPerRun,
+    seenWindowDays: Number(els.seenWindowDays.value) || base.seenWindowDays,
     ai: {
       provider: els.aiProvider.value,
       geminiApiKey: els.geminiApiKey.value.trim(),
@@ -234,7 +304,7 @@ async function requestFeedPermissions(cfg) {
 async function load() {
   const cfg = await getConfig();
   els.interests.innerHTML = "";
-  cfg.interests.forEach(renderInterest);
+  cfg.interests.forEach((it) => renderInterest(it, { collapsed: true })); // existing cards start collapsed
   refreshEmpty();
   els.cadence.value = cfg.cadence;
   els.sendHourLocal.value = String(cfg.sendHourLocal);
@@ -245,6 +315,9 @@ async function load() {
   els.checkEveryHours.value = String(cfg.hotAlerts.checkEveryHours);
   els.rollingEnabled.checked = cfg.rolling.enabled;
   els.rollingEveryMinutes.value = String(cfg.rolling.everyMinutes);
+  els.perSourceLimit.value = String(cfg.perSourceLimit);
+  els.maxItemsPerRun.value = String(cfg.maxItemsPerRun);
+  els.seenWindowDays.value = String(cfg.seenWindowDays);
   els.aiProvider.value = cfg.ai.provider;
   els.geminiApiKey.value = cfg.ai.geminiApiKey;
   els.geminiModel.value = cfg.ai.geminiModel;
@@ -252,14 +325,55 @@ async function load() {
 }
 
 // --- events ---
-els.addInterest.addEventListener("click", () => {
-  renderInterest(makeEmptyInterest());
+function addBlankInterest() {
+  renderInterest(makeEmptyInterest(), { collapsed: true, prepend: true, focus: true });
+  refreshEmpty();
+}
+els.addInterest.addEventListener("click", addBlankInterest);
+$("#addFirst")?.addEventListener("click", addBlankInterest);
+$("#addSample")?.addEventListener("click", () => {
+  renderInterest(
+    {
+      ...makeEmptyInterest(),
+      name: "LLM research",
+      domain: "cs",
+      topic: "nlp",
+      keywords: ["large language model", "reasoning", "agents"],
+      arxiv: { enabled: true, categories: ["cs.CL"], query: "" },
+      hackerNews: { enabled: true },
+      github: { enabled: true, language: "" },
+      reddit: { enabled: true, subreddits: ["MachineLearning", "LocalLLaMA"] },
+      articleSources: ["openai", "google-deepmind", "huggingface"],
+    },
+    { collapsed: true, prepend: true },
+  );
   refreshEmpty();
 });
 els.sensitivity.addEventListener("input", () => {
   els.sensVal.textContent = els.sensitivity.value;
 });
 els.aiProvider.addEventListener("change", updateAiStatus);
+
+// Reset controls — each confirms, clears its slice of local storage, and reports.
+function wireReset(id, label, fn) {
+  $("#" + id).addEventListener("click", async () => {
+    if (!confirm(`${label}? Your interests and settings are kept.`)) return;
+    try {
+      await fn();
+      els.resetStatus.textContent = `${label} ✓`;
+      els.resetStatus.className = "hint";
+      els.resetStatus.style.color = "var(--ok)";
+    } catch (e) {
+      els.resetStatus.textContent = e.message;
+      els.resetStatus.style.color = "var(--danger)";
+    }
+  });
+}
+wireReset("clearReco", "Cleared personalization", clearRecoModel);
+wireReset("clearHistory", "Cleared digest history", clearDigestHistory);
+wireReset("clearFeeds", "Cleared live & hot", clearFeeds);
+wireReset("clearSeen", "Reset seen state", clearSeen);
+
 els.save.addEventListener("click", () => save().catch((e) => setStatus(e.message, "err")));
 els.runNow.addEventListener("click", async () => {
   try {

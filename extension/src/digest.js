@@ -72,10 +72,28 @@ function trackOpen(it) {
     .catch(() => {});
 }
 
+function rankTooltip(parts) {
+  if (!parts) return "";
+  const pct = (v) => (v == null ? "—" : `${Math.round(v * 100)}%`);
+  return (
+    `Why this score:\n` +
+    `• relevance (BM25): ${pct(parts.lexical)}\n` +
+    `• freshness: ${pct(parts.recency)}\n` +
+    `• engagement: ${pct(parts.engagement)}\n` +
+    `• semantic: ${pct(parts.semantic)}\n` +
+    `• personalized: ${pct(parts.personal)}`
+  );
+}
+
 function renderItem(it, showInterest, useRelative) {
   const row = el("article", "item");
   const top = el("div", "item-top");
-  top.appendChild(el("span", `chip ${tier(it.score)}`, String(it.score)));
+  const chip = el("span", `chip ${tier(it.score)}`, String(it.score));
+  if (it.rankParts) {
+    chip.title = rankTooltip(it.rankParts);
+    chip.classList.add("has-why");
+  }
+  top.appendChild(chip);
   const src = el("span", "src");
   src.appendChild(el("span", `src-dot src-${it.source}`));
   src.appendChild(el("span", null, sourceName(it)));

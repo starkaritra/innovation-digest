@@ -152,3 +152,24 @@ export async function getRecoModel() {
 export async function setRecoModel(model) {
   await c().storage.local.set({ [RECO_KEY]: model });
 }
+
+// ---- reset / clear helpers (user-facing "reset" controls) ----
+/** Forget the on-device personalization model (click-affinity). */
+export async function clearRecoModel() {
+  await c().storage.local.remove(RECO_KEY);
+}
+
+/** Delete the current digest + the dated archive (history). */
+export async function clearDigestHistory() {
+  await c().storage.local.remove([DIGEST_KEY, DIGEST_ARCHIVE_KEY]);
+}
+
+/** Clear the live rolling feed + hot log + unread badge counter. */
+export async function clearFeeds() {
+  await c().storage.local.remove([ROLLING_KEY, ROLLING_UNREAD_KEY, HOTLOG_KEY]);
+}
+
+/** Wipe dedupe state so the next run re-surfaces everything (a fresh start without losing config). */
+export async function clearSeen() {
+  await c().storage.local.remove(SEEN_KEY);
+}

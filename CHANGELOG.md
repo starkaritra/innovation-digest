@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 ### Added
+- Settings: **Advanced** section (max items per source, max items per run, dedupe window) and a
+  **Data & privacy** section with reset controls (clear personalization, digest history, live & hot
+  logs, seen state) — interests/settings are preserved.
+- First-run onboarding: an empty-state with "Add interest" and a one-click **sample interest**.
+- Digest: hover a score chip for a **"why ranked?"** breakdown (BM25 relevance / freshness /
+  engagement / semantic / personalized).
 - Release engineering: `npm run package` (builds + zips `dist/*` with `manifest.json` at the zip
   root for the stores), GitHub Actions CI (`ci.yml`) and Release (`release.yml`) workflows.
 - Distribution channels from a version tag: **GitHub Release** (always), **Microsoft Edge Add-ons**

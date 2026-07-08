@@ -8,9 +8,19 @@
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="icons/icon128.png" alt="" />
+          <span>Innovation Digest</span>
+        </div>
+        <a class="btn ghost" href="digest.html" target="_blank">View digest ↗</a>
+      </div>
+    </header>
+
     <main class="wrap">
       <header class="head">
-        <h1>Innovation Digest</h1>
+        <h1>Settings</h1>
         <p class="sub">
           Pick what you care about. Get a scheduled digest — and optional “hot” alerts — as browser
           notifications. Everything runs locally in your browser: no server, no email, no account.
@@ -20,18 +30,28 @@
       <!-- INTERESTS ------------------------------------------------------------------------- -->
       <section class="card">
         <div class="card-head">
-          <h2>Your interests</h2>
+          <div>
+            <span class="eyebrow">Sources</span>
+            <h2>Your interests</h2>
+          </div>
           <button id="addInterest" class="btn primary" type="button">+ Add interest</button>
         </div>
         <p class="hint">
           Each interest is a topic you follow. Add keywords, then turn on the sources to pull from.
         </p>
         <div id="interests" class="interests"></div>
-        <p id="noInterests" class="empty">No interests yet — add one to get started.</p>
+        <div id="noInterests" class="empty onboard">
+          <p>No interests yet. Add your first topic — or start from an example.</p>
+          <div class="onboard-actions">
+            <button id="addFirst" class="btn primary" type="button">+ Add interest</button>
+            <button id="addSample" class="btn" type="button">Try a sample (LLM research)</button>
+          </div>
+        </div>
       </section>
 
       <!-- SCHEDULE -------------------------------------------------------------------------- -->
       <section class="card">
+        <span class="eyebrow">Delivery</span>
         <h2>Schedule</h2>
         <p class="hint">One digest for everything, on the cadence you choose. You’re only notified when there’s something new.</p>
         <div class="row">
@@ -63,7 +83,10 @@
       <!-- HOT ALERTS ------------------------------------------------------------------------ -->
       <section class="card">
         <div class="card-head">
-          <h2>Hot alerts</h2>
+          <div>
+            <span class="eyebrow">Delivery</span>
+            <h2>Hot alerts</h2>
+          </div>
           <label class="switch">
             <input type="checkbox" id="hotEnabled" />
             <span>Enable</span>
@@ -94,7 +117,10 @@
       <!-- LIVE ROLLING FEED ----------------------------------------------------------------- -->
       <section class="card">
         <div class="card-head">
-          <h2>Live feed</h2>
+          <div>
+            <span class="eyebrow">Delivery</span>
+            <h2>Live feed</h2>
+          </div>
           <label class="switch">
             <input type="checkbox" id="rollingEnabled" />
             <span>Enable</span>
@@ -117,6 +143,7 @@
 
       <!-- AI -------------------------------------------------------------------------------- -->
       <section class="card">
+        <span class="eyebrow">Intelligence</span>
         <h2>Summaries &amp; smart ranking <span class="tag">optional · free</span></h2>
         <p class="hint">
           AI writes short plain-English summaries and improves the “hot” ranking. It’s a free
@@ -144,6 +171,45 @@
         </div>
       </section>
 
+      <!-- ADVANCED -------------------------------------------------------------------------- -->
+      <section class="card">
+        <details>
+          <summary class="adv-summary">Advanced</summary>
+          <p class="hint">Tuning knobs. Defaults are fine for most people.</p>
+          <div class="row">
+            <label class="field">
+              <span>Max items per source <small>(per interest, per run)</small></span>
+              <input type="number" id="perSourceLimit" min="1" max="100" />
+            </label>
+            <label class="field">
+              <span>Max items per run <small>(total summarized/scored)</small></span>
+              <input type="number" id="maxItemsPerRun" min="1" max="300" />
+            </label>
+            <label class="field">
+              <span>Remember seen for <small>(days; dedupe window)</small></span>
+              <input type="number" id="seenWindowDays" min="1" max="365" />
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <!-- DATA & PRIVACY -------------------------------------------------------------------- -->
+      <section class="card">
+        <span class="eyebrow">Privacy</span>
+        <h2>Data &amp; privacy</h2>
+        <p class="hint">
+          Everything is stored on this device. Use these to reset parts of it — your interests and
+          settings are kept.
+        </p>
+        <div class="reset-row">
+          <button id="clearReco" class="btn danger-outline" type="button">Clear personalization</button>
+          <button id="clearHistory" class="btn danger-outline" type="button">Clear digest history</button>
+          <button id="clearFeeds" class="btn danger-outline" type="button">Clear live &amp; hot</button>
+          <button id="clearSeen" class="btn danger-outline" type="button">Reset seen state</button>
+        </div>
+        <p id="resetStatus" class="hint" role="status" aria-live="polite"></p>
+      </section>
+
       <!-- ACTIONS --------------------------------------------------------------------------- -->
       <footer class="actions">
         <button id="save" class="btn primary" type="button">Save</button>
@@ -155,11 +221,14 @@
 
     <!-- Interest card template -->
     <template id="interestTpl">
-      <div class="interest" data-id="">
+      <div class="interest collapsed" data-id="">
         <div class="interest-head">
+          <button class="toggle" type="button" title="Expand / collapse" aria-expanded="false">▸</button>
           <input class="i-name" type="text" placeholder="Interest name (e.g. LLM reasoning)" />
+          <span class="i-meta"></span>
           <button class="btn danger remove" type="button" title="Remove">Remove</button>
         </div>
+        <div class="interest-body">
         <div class="row taxonomy">
           <label class="field">
             <span>Domain</span>
@@ -175,46 +244,52 @@
           <input class="i-keywords" type="text" placeholder="chain of thought, reasoning, agents" />
         </label>
 
-        <div class="sources">
-          <div class="source">
-            <label class="switch"><input type="checkbox" class="s-arxiv" /><span>arXiv</span></label>
-            <div class="source-detail">
-              <input class="i-arxiv-cats" type="text" placeholder="categories: cs.CL, cs.LG" />
-              <input class="i-arxiv-query" type="text" placeholder="advanced query (optional)" />
+        <div class="fieldset">
+          <div class="fieldset-label">Search sources</div>
+          <div class="source-list">
+            <div class="source" data-src="arxiv">
+              <label class="switch"><input type="checkbox" class="s-arxiv" /><span>arXiv</span></label>
+              <div class="source-detail">
+                <input class="i-arxiv-cats" type="text" placeholder="categories: cs.CL, cs.LG" />
+                <input class="i-arxiv-query" type="text" placeholder="advanced query (optional)" />
+              </div>
             </div>
-          </div>
-          <div class="source">
-            <label class="switch"><input type="checkbox" class="s-s2" /><span>Semantic Scholar</span></label>
-            <div class="source-detail">
-              <input class="i-s2-query" type="text" placeholder="query override (optional)" />
+            <div class="source" data-src="s2">
+              <label class="switch"><input type="checkbox" class="s-s2" /><span>Semantic Scholar</span></label>
+              <div class="source-detail">
+                <input class="i-s2-query" type="text" placeholder="query override (optional)" />
+              </div>
             </div>
-          </div>
-          <div class="source">
-            <label class="switch"><input type="checkbox" class="s-hn" /><span>Hacker News</span></label>
-          </div>
-          <div class="source">
-            <label class="switch"><input type="checkbox" class="s-gh" /><span>GitHub</span></label>
-            <div class="source-detail">
-              <input class="i-gh-lang" type="text" placeholder="language filter (optional): python" />
+            <div class="source" data-src="hn">
+              <label class="switch"><input type="checkbox" class="s-hn" /><span>Hacker News</span></label>
             </div>
-          </div>
-          <div class="source">
-            <label class="switch"><input type="checkbox" class="s-reddit" /><span>Reddit</span></label>
-            <div class="source-detail">
-              <input class="i-reddit-subs" type="text" placeholder="subreddits: MachineLearning, LocalLLaMA" />
+            <div class="source" data-src="gh">
+              <label class="switch"><input type="checkbox" class="s-gh" /><span>GitHub</span></label>
+              <div class="source-detail">
+                <input class="i-gh-lang" type="text" placeholder="language filter (optional): python" />
+              </div>
             </div>
-          </div>
-          <div class="source wide">
-            <span class="source-label">Article &amp; news sources <small>(org blogs &amp; science — feed the Live tab)</small></span>
-            <div class="article-sources"></div>
-          </div>
-          <div class="source wide">
-            <span class="source-label">Custom RSS / Atom feeds</span>
-            <div class="source-detail">
-              <textarea class="i-feeds" rows="2" placeholder="one feed URL per line"></textarea>
+            <div class="source" data-src="reddit">
+              <label class="switch"><input type="checkbox" class="s-reddit" /><span>Reddit</span></label>
+              <div class="source-detail">
+                <input class="i-reddit-subs" type="text" placeholder="subreddits: MachineLearning, LocalLLaMA" />
+              </div>
             </div>
           </div>
         </div>
+
+        <details class="feeds-block">
+          <summary>
+            Article &amp; news feeds
+            <span class="feeds-count"></span>
+          </summary>
+          <p class="hint">Curated org blogs &amp; science sources — these feed the <b>Live</b> tab.</p>
+          <div class="article-sources"></div>
+          <label class="field feeds-custom">
+            <span>Custom RSS / Atom feeds <small>(one URL per line)</small></span>
+            <textarea class="i-feeds" rows="2" placeholder="https://example.com/feed.xml"></textarea>
+          </label>
+        </details>
 
         <details class="filters">
           <summary>Filters (optional)</summary>
@@ -227,6 +302,7 @@
             <input class="i-exclude" type="text" placeholder="e.g. hiring, course" />
           </label>
         </details>
+        </div>
       </div>
     </template>
 
