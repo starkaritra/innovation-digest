@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Innovation Digest",
+  "version": "2.0.0",
+  "description": "Pick your research/tech interests. Get a scheduled digest plus optional hot alerts as browser notifications. Runs locally — no server, no email.",
+  "permissions": ["storage", "alarms", "notifications"],
+  "host_permissions": [
+    "https://export.arxiv.org/*",
+    "https://api.semanticscholar.org/*",
+    "https://hn.algolia.com/*",
+    "https://api.github.com/*",
+    "https://www.reddit.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://research.google/*",
+    "https://deepmind.google/*",
+    "https://blog.google/*",
+    "https://openai.com/*",
+    "https://www.microsoft.com/*",
+    "https://engineering.fb.com/*",
+    "https://blogs.nvidia.com/*",
+    "https://aws.amazon.com/*",
+    "https://huggingface.co/*",
+    "https://news.mit.edu/*",
+    "https://ai.stanford.edu/*",
+    "https://bair.berkeley.edu/*",
+    "https://www.nasa.gov/*",
+    "https://www.esa.int/*",
+    "https://cerncourier.com/*",
+    "https://www.nature.com/*",
+    "https://www.quantamagazine.org/*",
+    "https://spectrum.ieee.org/*",
+    "https://www.sciencedaily.com/*",
+    "https://thegradient.pub/*"
+  ],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "Innovation Digest",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
+

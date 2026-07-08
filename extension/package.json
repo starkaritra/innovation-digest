@@ -1,0 +1,24 @@
+{
+  "name": "innovation-digest-extension",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-contained Chrome MV3 extension: pick your research/tech interests, get scheduled digests + hot alerts as browser notifications. No server, no email.",
+  "license": "Apache-2.0",
+  "author": "Aritra Das",
+  "scripts": {
+    "build": "node build.mjs",
+    "package": "node scripts/package.mjs",
+    "test": "node --test",
+    "verify": "node scripts/verify-pipeline.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

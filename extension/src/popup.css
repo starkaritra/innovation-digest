@@ -1,0 +1,25 @@
+/* Popup — compact layout on top of theme.css */
+body { width: 340px; }
+.pop { padding: 15px; }
+.pop-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+.pop-head img { width: 22px; height: 22px; border-radius: 5px; }
+.pop-head h1 { font-size: 15px; margin: 0; }
+.status { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+
+.top { display: flex; flex-direction: column; gap: 3px; margin-bottom: 13px;
+  max-height: 260px; overflow-y: auto; }
+.top::-webkit-scrollbar { width: 8px; }
+.top::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 4px; }
+.row { display: flex; gap: 9px; align-items: center; padding: 6px 7px; border-radius: var(--r-sm);
+  transition: background 0.12s; }
+.row:hover { background: var(--surface-2); }
+.row .badge.score { font-size: 10.5px; padding: 1px 7px; flex: none; }
+.row a { color: var(--ink); text-decoration: none; font-size: 12.5px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.row a:hover { color: var(--accent); }
+.row .src-dot { flex: none; }
+
+.btns { display: flex; gap: 7px; }
+.btns .btn { flex: 1; justify-content: center; padding: 8px 6px; }
+
+.empty { color: var(--muted); font-size: 12.5px; padding: 8px 0 14px; text-align: center; }

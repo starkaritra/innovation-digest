@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+extension/node_modules/
+
+# build output & packaged artifacts
+extension/dist/
+*.zip
+
+# os / editor cruft
+.DS_Store
+Thumbs.db
+*.log
+
+# local env / secrets (never commit)
+.env
+*.pem

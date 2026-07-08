@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Innovation Digest — Settings</title>
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="head">
+        <h1>Innovation Digest</h1>
+        <p class="sub">
+          Pick what you care about. Get a scheduled digest — and optional “hot” alerts — as browser
+          notifications. Everything runs locally in your browser: no server, no email, no account.
+        </p>
+      </header>
+
+      <!-- INTERESTS ------------------------------------------------------------------------- -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Your interests</h2>
+          <button id="addInterest" class="btn primary" type="button">+ Add interest</button>
+        </div>
+        <p class="hint">
+          Each interest is a topic you follow. Add keywords, then turn on the sources to pull from.
+        </p>
+        <div id="interests" class="interests"></div>
+        <p id="noInterests" class="empty">No interests yet — add one to get started.</p>
+      </section>
+
+      <!-- SCHEDULE -------------------------------------------------------------------------- -->
+      <section class="card">
+        <h2>Schedule</h2>
+        <p class="hint">One digest for everything, on the cadence you choose. You’re only notified when there’s something new.</p>
+        <div class="row">
+          <label class="field">
+            <span>How often</span>
+            <select id="cadence">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Around this hour (your local time)</span>
+            <select id="sendHourLocal"></select>
+          </label>
+          <label class="field">
+            <span>Keep history for <small>(auto-deletes older digests)</small></span>
+            <select id="digestTtlDays">
+              <option value="7">7 days</option>
+              <option value="14">14 days</option>
+              <option value="30" selected>30 days</option>
+              <option value="90">90 days</option>
+              <option value="365">1 year</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- HOT ALERTS ------------------------------------------------------------------------ -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Hot alerts</h2>
+          <label class="switch">
+            <input type="checkbox" id="hotEnabled" />
+            <span>Enable</span>
+          </label>
+        </div>
+        <p class="hint">
+          Between digests, quietly watch for anything genuinely notable (a repo blowing up, a
+          high-scoring discussion). You’re pinged <em>only</em> when an item clears the bar below.
+        </p>
+        <div class="row" id="hotOptions">
+          <label class="field grow">
+            <span>Sensitivity — <b id="sensVal">70</b> <small>(higher = only the truly notable)</small></span>
+            <input type="range" id="sensitivity" min="0" max="100" step="5" value="70" />
+          </label>
+          <label class="field">
+            <span>Check every</span>
+            <select id="checkEveryHours">
+              <option value="1">1 hour</option>
+              <option value="3">3 hours</option>
+              <option value="6">6 hours</option>
+              <option value="12">12 hours</option>
+              <option value="24">24 hours</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- LIVE ROLLING FEED ----------------------------------------------------------------- -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Live feed</h2>
+          <label class="switch">
+            <input type="checkbox" id="rollingEnabled" />
+            <span>Enable</span>
+          </label>
+        </div>
+        <p class="hint">
+          Poll your <b>article &amp; news sources</b> frequently and surface new posts in the <b>Live</b>
+          tab as they arrive (with an unread count on the toolbar icon) — separate from the scheduled digest.
+        </p>
+        <label class="field">
+          <span>Check every</span>
+          <select id="rollingEveryMinutes">
+            <option value="30">30 minutes</option>
+            <option value="60" selected>1 hour</option>
+            <option value="120">2 hours</option>
+            <option value="360">6 hours</option>
+          </select>
+        </label>
+      </section>
+
+      <!-- AI -------------------------------------------------------------------------------- -->
+      <section class="card">
+        <h2>Summaries &amp; smart ranking <span class="tag">optional · free</span></h2>
+        <p class="hint">
+          AI writes short plain-English summaries and improves the “hot” ranking. It’s a free
+          fallback ladder — the extension works fully without any of it.
+        </p>
+        <label class="field">
+          <span>Provider</span>
+          <select id="aiProvider">
+            <option value="auto">Auto — best available (recommended)</option>
+            <option value="chrome">On-device Chrome AI only</option>
+            <option value="gemini">Google Gemini (free key)</option>
+            <option value="off">Off — titles &amp; abstracts only</option>
+          </select>
+        </label>
+        <p id="aiStatus" class="hint ai-status"></p>
+        <div id="geminiFields">
+          <label class="field">
+            <span>Gemini API key <small>(stored on this device only — never synced or exported)</small></span>
+            <input type="password" id="geminiApiKey" placeholder="AIza…" autocomplete="off" spellcheck="false" />
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input type="text" id="geminiModel" placeholder="gemini-2.5-flash" />
+          </label>
+        </div>
+      </section>
+
+      <!-- ACTIONS --------------------------------------------------------------------------- -->
+      <footer class="actions">
+        <button id="save" class="btn primary" type="button">Save</button>
+        <button id="runNow" class="btn" type="button">Save &amp; fetch now</button>
+        <a id="openDigest" class="btn ghost" href="digest.html" target="_blank">Open digest ↗</a>
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+      </footer>
+    </main>
+
+    <!-- Interest card template -->
+    <template id="interestTpl">
+      <div class="interest" data-id="">
+        <div class="interest-head">
+          <input class="i-name" type="text" placeholder="Interest name (e.g. LLM reasoning)" />
+          <button class="btn danger remove" type="button" title="Remove">Remove</button>
+        </div>
+        <div class="row taxonomy">
+          <label class="field">
+            <span>Domain</span>
+            <select class="i-domain"></select>
+          </label>
+          <label class="field">
+            <span>Topic <small>(auto-fills sources — editable)</small></span>
+            <select class="i-topic"></select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Keywords <small>(comma-separated — used to search every source)</small></span>
+          <input class="i-keywords" type="text" placeholder="chain of thought, reasoning, agents" />
+        </label>
+
+        <div class="sources">
+          <div class="source">
+            <label class="switch"><input type="checkbox" class="s-arxiv" /><span>arXiv</span></label>
+            <div class="source-detail">
+              <input class="i-arxiv-cats" type="text" placeholder="categories: cs.CL, cs.LG" />
+              <input class="i-arxiv-query" type="text" placeholder="advanced query (optional)" />
+            </div>
+          </div>
+          <div class="source">
+            <label class="switch"><input type="checkbox" class="s-s2" /><span>Semantic Scholar</span></label>
+            <div class="source-detail">
+              <input class="i-s2-query" type="text" placeholder="query override (optional)" />
+            </div>
+          </div>
+          <div class="source">
+            <label class="switch"><input type="checkbox" class="s-hn" /><span>Hacker News</span></label>
+          </div>
+          <div class="source">
+            <label class="switch"><input type="checkbox" class="s-gh" /><span>GitHub</span></label>
+            <div class="source-detail">
+              <input class="i-gh-lang" type="text" placeholder="language filter (optional): python" />
+            </div>
+          </div>
+          <div class="source">
+            <label class="switch"><input type="checkbox" class="s-reddit" /><span>Reddit</span></label>
+            <div class="source-detail">
+              <input class="i-reddit-subs" type="text" placeholder="subreddits: MachineLearning, LocalLLaMA" />
+            </div>
+          </div>
+          <div class="source wide">
+            <span class="source-label">Article &amp; news sources <small>(org blogs &amp; science — feed the Live tab)</small></span>
+            <div class="article-sources"></div>
+          </div>
+          <div class="source wide">
+            <span class="source-label">Custom RSS / Atom feeds</span>
+            <div class="source-detail">
+              <textarea class="i-feeds" rows="2" placeholder="one feed URL per line"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <details class="filters">
+          <summary>Filters (optional)</summary>
+          <label class="field">
+            <span>Must include <small>(any of these words must appear)</small></span>
+            <input class="i-include" type="text" placeholder="e.g. open source, benchmark" />
+          </label>
+          <label class="field">
+            <span>Exclude <small>(drop items containing these words)</small></span>
+            <input class="i-exclude" type="text" placeholder="e.g. hiring, course" />
+          </label>
+        </details>
+      </div>
+    </template>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

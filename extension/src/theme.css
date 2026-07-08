@@ -1,0 +1,186 @@
+/* Innovation Digest — shared design system (tokens + common components). Linked by every page. */
+
+:root {
+  /* neutrals */
+  --bg: #f7f8fa;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --ink: #14161a;
+  --ink-2: #4a4f57;
+  --muted: #757b85;
+  --line: #e6e8ec;
+  --line-2: #d7dae0;
+
+  /* brand + state */
+  --accent: #4f46e5;
+  --accent-ink: #ffffff;
+  --accent-weak: #eef0fe;
+  --danger: #dc2626;
+  --ok: #16a34a;
+
+  /* source accents */
+  --src-arxiv: #b31b1b;
+  --src-semanticscholar: #1857b6;
+  --src-rss: #ee802f;
+  --src-hackernews: #ff6600;
+  --src-github: #6e40c9;
+  --src-reddit: #ff4500;
+
+  /* score tiers */
+  --score-low: #8a9099;
+  --score-mid: #2563eb;
+  --score-high: #d97706;
+  --score-hot: #ea580c;
+
+  /* scale */
+  --r-sm: 7px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --shadow-sm: 0 1px 2px rgba(16, 18, 22, 0.06), 0 1px 3px rgba(16, 18, 22, 0.04);
+  --shadow-md: 0 4px 16px rgba(16, 18, 22, 0.08);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0f13;
+    --bg-elev: #14171d;
+    --surface: #161a21;
+    --surface-2: #1c212a;
+    --ink: #e7e9ee;
+    --ink-2: #b3b9c4;
+    --muted: #8b929e;
+    --line: #262b34;
+    --line-2: #333a45;
+    --accent: #6366f1;
+    --accent-weak: #1e1f3a;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14.5px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 { line-height: 1.25; letter-spacing: -0.01em; }
+a { color: var(--accent); }
+
+::selection { background: var(--accent-weak); }
+
+/* focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ---- inputs ---- */
+input[type="text"], input[type="password"], input[type="number"], select, textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg-elev);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  padding: 8px 11px;
+  width: 100%;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-weak);
+  outline: none;
+}
+textarea { resize: vertical; min-height: 52px; }
+input[type="range"] { accent-color: var(--score-hot); padding: 0; }
+::placeholder { color: var(--muted); }
+
+/* ---- buttons ---- */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--line-2);
+  background: var(--bg-elev);
+  color: var(--ink);
+  border-radius: var(--r-sm);
+  padding: 9px 15px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--muted); background: var(--surface-2); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+.btn.primary:hover { background: #4338ca; border-color: #4338ca; }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--ink); }
+.btn.danger { color: var(--danger); border-color: transparent; background: transparent; }
+.btn.danger:hover { background: rgba(220, 38, 38, 0.1); }
+
+/* ---- switch (checkbox styled as toggle) ---- */
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; user-select: none; }
+.switch input { appearance: none; -webkit-appearance: none; margin: 0;
+  width: 34px; height: 20px; border-radius: var(--r-pill); background: var(--line-2);
+  position: relative; cursor: pointer; transition: background 0.18s; flex: none; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+  border-radius: 50%; background: #fff; box-shadow: var(--shadow-sm); transition: transform 0.18s; }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(14px); }
+
+/* ---- badges ---- */
+.badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700;
+  border-radius: var(--r-pill); padding: 2px 9px; white-space: nowrap; line-height: 1.6; }
+.badge.pill-outline { background: transparent; border: 1px solid var(--line-2); color: var(--muted); font-weight: 600; }
+
+/* source dot + label */
+.src-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.src-arxiv { background: var(--src-arxiv); }
+.src-semanticscholar { background: var(--src-semanticscholar); }
+.src-rss { background: var(--src-rss); }
+.src-hackernews { background: var(--src-hackernews); }
+.src-github { background: var(--src-github); }
+.src-reddit { background: var(--src-reddit); }
+
+/* score badge tiers */
+.score { color: #fff; font-variant-numeric: tabular-nums; }
+.score.t-low { background: var(--score-low); }
+.score.t-mid { background: var(--score-mid); }
+.score.t-high { background: var(--score-high); }
+.score.t-hot { background: var(--score-hot); }
+
+.tag { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-weak);
+  border-radius: var(--r-pill); padding: 2px 9px; vertical-align: middle; }
+
+.spin { display: inline-block; width: 13px; height: 13px; border: 2px solid currentColor;
+  border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: -2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

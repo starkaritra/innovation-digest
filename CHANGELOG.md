@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to Innovation Digest are documented here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+### Added
+- Release engineering: `npm run package` (builds + zips `dist/*` with `manifest.json` at the zip
+  root for the Chrome Web Store), GitHub Actions CI (`ci.yml`) and Release (`release.yml`) workflows.
+- Compliance docs: `PRIVACY.md`, `permission-justifications.md` (store listing + data-safety copy).
+- Apache-2.0 `LICENSE` + `NOTICE`.
+
+## [2.0.0] - 2026-07-07
+### Changed
+- Full pivot from a Cloudflare Worker + weekly-email backend to a **self-contained MV3 extension**.
+  Delivery is now browser notifications; no server, no email, no account.
+
+### Added
+- Six live sources (arXiv, Semantic Scholar, Hacker News, GitHub, Reddit, RSS/Atom) plus a curated
+  article-feed catalog (Google Research/DeepMind, OpenAI, Microsoft Research, NVIDIA, Hugging Face,
+  MIT, NASA, Nature, Quanta, and more).
+- Domain → Topic interest taxonomy that auto-fills source selectors.
+- Scheduled digest, a **Live** rolling feed with a toolbar unread badge, and **Hot** salience alerts.
+- Ranking engine: BM25 relevance + exponential time-decay + engagement prior, with optional Gemini
+  embeddings (semantic matching) and on-device click-based personalization.
+- Digest UI: Source + Interest filters (across Digest/Live/Hot), pagination (5/10/25), and a dated
+  archive with a configurable retention (TTL).
+- Free AI ladder for summaries: on-device Chrome AI → user's own Gemini key → abstracts.
+- API key stored device-local only (never synced or exported).
+
+[Unreleased]: https://example.com/compare/v2.0.0...HEAD
+[2.0.0]: https://example.com/releases/tag/v2.0.0

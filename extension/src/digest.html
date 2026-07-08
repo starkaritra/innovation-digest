@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Innovation Digest</title>
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="digest.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="icons/icon128.png" alt="" />
+          <span>Innovation Digest</span>
+        </div>
+        <div class="head-actions">
+          <button id="refresh" class="btn primary" type="button">Fetch now</button>
+          <a class="btn ghost" href="options.html" target="_blank">Settings</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="viewhead">
+        <nav class="tabs">
+          <button class="tab active" data-tab="digest" type="button">Digest</button>
+          <button class="tab" data-tab="live" type="button">Live <span id="liveBadge" class="live-badge" hidden></span></button>
+          <button class="tab" data-tab="hot" type="button">Hot</button>
+        </nav>
+        <p id="meta" class="meta"></p>
+      </div>
+
+      <div class="controls">
+        <label class="ctl" id="dateWrap">
+          <span>Date</span>
+          <select id="dateSel"></select>
+        </label>
+        <label class="ctl" id="sourceWrap">
+          <span>Source</span>
+          <select id="sourceSel"></select>
+        </label>
+        <label class="ctl" id="filterWrap">
+          <span>Interest</span>
+          <select id="filter"></select>
+        </label>
+        <label class="ctl" id="pageSizeWrap">
+          <span>Per page</span>
+          <select id="pageSize">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+          </select>
+        </label>
+      </div>
+
+      <section id="list"></section>
+
+      <nav class="pager" id="pager" hidden>
+        <span class="range" id="range"></span>
+        <div class="pages" id="pages"></div>
+      </nav>
+
+      <p id="empty" class="empty" hidden>
+        <span class="empty-mark"></span>
+        Nothing here yet. Add interests in <a href="options.html" target="_blank">Settings</a>, then
+        <b>Fetch now</b>.
+      </p>
+    </main>
+    <script type="module" src="digest.js"></script>
+  </body>
+</html>
