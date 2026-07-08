@@ -1,33 +1,35 @@
-# Innovation Digest — Roadmap (next steps · CI/CD · Chrome Web Store release)
+# Innovation Digest — Roadmap
 
-_Status recorded 2026-07-07. Nothing here is built yet — this is the plan to pick up later._
+_Updated 2026-07-08. **v2.0.0 is released on GitHub.** Remaining work: store listings + product polish._
 
 ## 0. Where it stands today
 - Self-contained MV3 extension (`extension/`), no server/email. Builds to `extension/dist` via esbuild.
 - Features: 6 live sources + curated article-feed catalog; scheduled digest + live rolling feed + hot
   alerts; BM25 + time-decay + engagement ranking (+ optional Gemini embeddings + on-device click
-  personalization); Source/Interest filters + dated archive with configurable TTL across all tabs.
+  personalization); Source/Interest filters + dated archive with configurable TTL across all tabs;
+  collapsible interest cards; reset controls; onboarding; "why ranked?" tooltip.
 - Quality gate: **61 unit/integration tests** (`npm test`), `npm run build` clean, verified in-browser via CDP.
-- **Not** a git repo yet; version `2.0.0`.
+- **Shipped:** repo `github.com/starkaritra/innovation-digest`, CI + Release workflows green,
+  **v2.0.0 published** with `innovation-digest-v2.0.0.zip` on the Releases page. Apache-2.0.
 
 ---
 
-## 1. Next steps (product / tech) — do before release
-Priority order:
-1. **Icons & branding** — replace the placeholder 16/48/128 icons with a real logo (needed for a decent store listing).
-2. **First-run onboarding** — options page currently opens empty; add a "get started" hint / one preset interest so a new user sees value immediately.
-3. **Reset controls** — a "Clear personalization model" button and a "Clear history/archive" button (privacy + user control). Model + archive already isolated in `storage.local`.
+## 1. Next steps (product / tech)
+Priority order (✅ = done):
+1. **Icons & branding** — replace the placeholder 16/48/128 icons with a real logo (needed for a decent store listing). ⬅ blocks store submission
+2. ✅ **First-run onboarding** — empty-state with a one-click sample interest.
+3. ✅ **Reset controls** — clear personalization / digest history / live & hot / seen state.
 4. **Reddit resilience** — Reddit `.json` sometimes 403s; surface per-source errors more visibly (a small "sources with issues" note in the digest header) and consider an OAuth-app fallback later.
-5. **`rankParts` "why ranked?"** — optional tooltip/expander exposing the score breakdown (lexical/recency/engagement/semantic/personal) for transparency.
-6. **Options polish** — group Advanced settings (perSourceLimit, maxItemsPerRun, seenWindowDays) under a collapsible; they're not surfaced in the UI yet.
+5. ✅ **`rankParts` "why ranked?"** — score-chip hover breakdown.
+6. ✅ **Options polish** — Advanced settings (perSourceLimit/maxItemsPerRun/seenWindowDays) surfaced under a collapsible; interest cards collapsible + decluttered.
 7. **Accessibility pass** — keyboard nav, aria-labels on the icon-only controls, contrast check in both themes.
 8. **Cross-browser check** — verify on Chrome + Edge + Brave (all Chromium); note Firefox needs MV3 tweaks (out of scope for v1).
+9. **Screenshots** — capture 1280×800 shots for the store listings (Settings, Digest w/ Source filter, Live tab, a notification).
+10. **Host `PRIVACY.md`** — GitHub Pages or raw URL, linked from both store listings.
 
-## 2. Housekeeping before first commit
-- `git init` at `innovation-digest/`; add root `.gitignore` (`extension/node_modules/`, `extension/dist/`, `*.zip`, `.DS_Store`).
-- Author: **Aritra Das <aritradas0303@gmail.com>** only — no Co-authored-by / AI trailers.
-- Add `LICENSE` (repo convention elsewhere = Apache-2.0; decide per this project) + `CHANGELOG.md`.
-- Push to GitHub **only after an explicit pre-publish report + approval**.
+## 2. Housekeeping — ✅ DONE
+- ✅ `git init`, root `.gitignore`, author Aritra Das only (no AI trailers), `LICENSE` (Apache-2.0) + `NOTICE` + `CHANGELOG.md`.
+- ✅ Pushed to GitHub after pre-publish report + approval.
 
 ---
 
@@ -101,9 +103,16 @@ The same MV3 build runs unchanged on all Chromium browsers, so Edge needs zero c
 
 ---
 
-## 5. Open decisions to make later
-- License for this project (Apache-2.0 vs MIT).
-- Where to host the privacy policy (GitHub Pages vs a raw file).
+## 5. Open decisions
+- ✅ License — **Apache-2.0** (chosen; `LICENSE` + `NOTICE` in repo).
+- Where to host the privacy policy (GitHub Pages vs a raw file) — still open.
 - Whether to ship on-device-AI-first (Chrome built-in) as the default AI provider once broadly available.
 - Firefox/AMO port (MV3 differences) — post-v1.
 - Real logo/branding.
+
+---
+
+## 6. Detailed release procedure
+The full, repeatable steps for cutting a release and publishing to each channel (including the
+GitHub Desktop tag gotcha, verification commands, store setup, and troubleshooting) live in
+**[`RELEASING.md`](./RELEASING.md)**.

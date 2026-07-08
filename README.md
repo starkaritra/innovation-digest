@@ -19,27 +19,24 @@ cd extension && npm install && npm run build   # load extension/dist as an unpac
 
 ## Install
 
-- **Microsoft Edge Add-ons** (free) — the same MV3 build runs unchanged on Edge. _(listing link once published)_
 - **GitHub Releases** — download `innovation-digest-vX.Y.Z.zip` from the
   [Releases](https://github.com/starkaritra/innovation-digest/releases) page, unzip, and load it via
-  `edge://extensions` (or `chrome://extensions`) → Developer mode → **Load unpacked**.
-- **Chrome Web Store** — planned (requires a one-time $5 developer account). _(listing link once published)_
+  `edge://extensions` (or `chrome://extensions`) → Developer mode → **Load unpacked**. _(v2.0.0 is live.)_
+- **Microsoft Edge Add-ons** (free) — the same MV3 build runs unchanged on Edge. _(listing planned)_
+- **Chrome Web Store** — planned (requires a one-time $5 developer account). _(listing planned)_
 
 ## Releasing
 
-Distribution is automated from a version tag. Bump `version` in **both** `extension/manifest.json`
-and `extension/package.json` to the same value, commit, then:
+Distribution is **tag-driven**: bump `version` in **both** `extension/manifest.json` and
+`extension/package.json` to the same value, commit, then tag `vX.Y.Z` and push the tag. The Release
+workflow tests, packages (`npm run package` → a store-ready zip with `manifest.json` at the root),
+always creates a **GitHub Release** with the zip, and — when the matching repo variable is set —
+publishes to **Edge Add-ons** (`PUBLISH_EDGE=true`) and/or the **Chrome Web Store** (`PUBLISH_CWS=true`).
+The first upload to each store is manual (their APIs only *update* an existing listing); automation
+handles every version after.
 
-```bash
-git tag v2.0.0 && git push origin v2.0.0
-```
-
-The **Release** workflow tests, packages (`npm run package` → a CWS-ready zip with `manifest.json` at
-the root), always creates a **GitHub Release** with the zip, and — when the matching repo variable is
-set — publishes to **Edge Add-ons** (`PUBLISH_EDGE=true`) and/or the **Chrome Web Store**
-(`PUBLISH_CWS=true`). The first upload to each store must be done manually (their APIs only *update*
-an existing listing); automation handles every version after. See [`ROADMAP.md`](./ROADMAP.md) for the
-store-credential setup.
+📖 **Full step-by-step (versioning, tagging, the GitHub Desktop tag gotcha, store setup,
+verification, troubleshooting): [`RELEASING.md`](./RELEASING.md).** Product roadmap: [`ROADMAP.md`](./ROADMAP.md).
 
 > **History:** this project began as a Cloudflare Worker + weekly-email digest with a companion
 > config extension. It was pivoted to a fully client-side, notification-based extension — the email
